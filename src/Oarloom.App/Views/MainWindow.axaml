@@ -1,0 +1,434 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:Oarloom.App.ViewModels"
+        xmlns:tabs="clr-namespace:Oarloom.App.ViewModels.Tabs"
+        xmlns:conv="clr-namespace:Oarloom.App.Converters"
+        xmlns:ctl="clr-namespace:Oarloom.App.Controls"
+        xmlns:models="clr-namespace:Oarloom.App.Models"
+        xmlns:views="clr-namespace:Oarloom.App.Views"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="800"
+        x:Class="Oarloom.App.Views.MainWindow"
+        Icon="avares://Oarloom/Assets/app.ico"
+        x:DataType="vm:MainViewModel"
+        Title="Oarloom" Width="1280" Height="800" MinWidth="920" MinHeight="570"
+        FontFamily="{DynamicResource UiFont}"
+        FontSize="{DynamicResource FontSizeNormal}"
+        Background="{DynamicResource ChromeBrush}">
+
+  <Window.Resources>
+    <conv:ResourceKeyConverter x:Key="ResKey"/>
+    <conv:NotEmptyConverter x:Key="NotEmpty"/>
+  </Window.Resources>
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Q" Command="{Binding NewQueryCommand}"/>
+    <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseTabCommand}"/>
+    <KeyBinding Gesture="Ctrl+L" Command="{Binding ShowHistoryCommand}"/>
+  </Window.KeyBindings>
+
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Padding="14,11" Background="#113C36">
+      <DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" Width="234">
+          <Panel Width="28" Height="28">
+            <Path Data="M2,19L11,3H18L9,19Z" Fill="#84E4BC"/>
+            <Path Data="M10,25L19,9H26L17,25Z" Fill="#FFD09E"/>
+          </Panel>
+          <TextBlock Text="Oarloom" FontSize="21" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+          <Button Classes="action" Content="执行历史" Command="{Binding ShowHistoryCommand}" ToolTip.Tip="Ctrl+L"/>
+          <Button Classes="action" Content="＋ SQL 查询" IsVisible="{Binding IsSqlContext}"
+                  Command="{Binding NewQueryCommand}" ToolTip.Tip="新建查询   Ctrl+Q" Background="#84E4BC"/>
+          <Button Classes="action" Content="Redis 终端" Command="{Binding OpenRedisConsoleCommand}"
+                  IsVisible="{Binding IsRedisContext}" Background="#84E4BC"/>
+        </StackPanel>
+        <Border Background="#F2F8F4" CornerRadius="7" HorizontalAlignment="Left">
+          <Menu>
+            <MenuItem Header="工作区">
+              <MenuItem Header="添加数据源…" Command="{Binding NewConnectionCommand}"/>
+              <MenuItem Header="打开 SQL 编辑器" Command="{Binding NewQueryCommand}" InputGesture="Ctrl+Q"/>
+              <MenuItem Header="从文件执行脚本…" Command="{Binding RunSqlFileCommand}"/>
+              <MenuItem Header="导入数据…" Command="{Binding ImportWizardCommand}"/>
+              <Separator/>
+              <MenuItem Header="切换侧栏" Command="{Binding ToggleNavPaneCommand}"/>
+              <MenuItem Header="切换详情" Command="{Binding ToggleInfoPaneCommand}"/>
+              <MenuItem Header="显示或隐藏列类型" Command="{Binding ToggleColumnTypesCommand}"/>
+              <Separator/>
+              <MenuItem Header="关闭标签" Command="{Binding CloseTabCommand}" InputGesture="Ctrl+W"/>
+              <MenuItem Header="关于 Oarloom" Command="{Binding AboutCommand}"/>
+              <MenuItem Header="退出" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+            <MenuItem Header="数据源">
+              <MenuItem Header="连接" Command="{Binding OpenConnectionCommand}"/>
+              <MenuItem Header="断开" Command="{Binding CloseConnectionCommand}"/>
+              <MenuItem Header="刷新对象" Command="{Binding RefreshNodeCommand}" InputGesture="F5"/>
+              <MenuItem Header="复制名称" Command="{Binding CopyNameCommand}"/>
+              <MenuItem Header="重命名" Command="{Binding RenameObjectCommand}" InputGesture="F2"/>
+            </MenuItem>
+            <MenuItem Header="检索">
+              <MenuItem Header="搜索库中数据…" Command="{Binding FindInDatabaseCommand}"/>
+              <MenuItem Header="执行历史" Command="{Binding ShowHistoryCommand}" InputGesture="Ctrl+L"/>
+            </MenuItem>
+          </Menu>
+        </Border>
+      </DockPanel>
+    </Border>
+    <Grid Grid.Row="1" Margin="9,10,9,0" x:Name="Body" ColumnDefinitions="232,6,*,6,254">
+      <Border Grid.Column="0" Background="#F9FCFA" CornerRadius="10" ClipToBounds="True" IsVisible="{Binding ShowNavPane}">
+        <Grid RowDefinitions="Auto,Auto,*,Auto">
+          <DockPanel Margin="13,12,10,6">
+            <TextBlock Text="数据源" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center"/>
+            <Button HorizontalAlignment="Right" Classes="action primary" Content="＋ 连接" Command="{Binding NewConnectionCommand}"/>
+          </DockPanel>
+          <TreeView Grid.Row="2" x:Name="ObjectTree"
+                    ItemsSource="{Binding Tree}"
+                    SelectedItem="{Binding SelectedNode, Mode=TwoWay}">
+            <TreeView.Styles>
+              <!-- 节点的展开/过滤状态和容器双向同步，代码里改状态才会反映到界面 -->
+              <Style Selector="TreeViewItem" x:DataType="models:ObjectNode">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+                <Setter Property="IsVisible" Value="{Binding IsVisible}"/>
+              </Style>
+            </TreeView.Styles>
+            <TreeView.ItemTemplate>
+              <TreeDataTemplate ItemsSource="{Binding Children}">
+                <StackPanel Orientation="Horizontal" Spacing="8" Height="28" Background="Transparent">
+                  <!-- 连接：引擎徽标，已连接时右下角绿勾 -->
+                  <Panel Width="17" Height="17" VerticalAlignment="Center" IsVisible="{Binding IsConnectionNode}">
+                    <Border Classes="engineBadge" Background="{Binding EngineColor}" HorizontalAlignment="Left" VerticalAlignment="Top">
+                      <TextBlock Text="{Binding EngineBadge}"/>
+                    </Border>
+                    <Border Width="9" Height="9" CornerRadius="5" Background="#1FA463" BorderBrush="White" BorderThickness="1.2"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-2,-2" IsVisible="{Binding IsConnected}"/>
+                  </Panel>
+                  <Image Source="{Binding ImageKey, Converter={StaticResource ResKey}}" Width="16" Height="16"
+                         VerticalAlignment="Center" IsVisible="{Binding !IsConnectionNode}"/>
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                </StackPanel>
+              </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+          </TreeView>
+
+          <Border Grid.Row="1" Margin="10,4,10,8" Padding="5,3" Background="#E8F1EC" CornerRadius="7">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                <Button Classes="tool" Padding="4,2" Command="{Binding CollapseAllCommand}" ToolTip.Tip="全部折叠">
+                  <Path Data="M1,8L9,1L17,8H12L9,5L6,8Z M1,12L9,19L17,12H12L9,15L6,12Z" Fill="{DynamicResource TextSecondaryBrush}" Width="13" Height="14" Stretch="Uniform"/>
+                </Button>
+              </StackPanel>
+              <TextBox Classes="search" x:Name="NavSearch" Text="{Binding NavFilter, Mode=TwoWay}" PlaceholderText="按名称筛选"
+                       BorderThickness="0" Background="Transparent">
+                <TextBox.InnerLeftContent>
+                  <Path Data="{StaticResource IcoSearch}" Fill="{DynamicResource TextSecondaryBrush}"
+                        Width="13" Height="13" Stretch="Uniform" Margin="2,0,4,0" VerticalAlignment="Center"/>
+                </TextBox.InnerLeftContent>
+                <TextBox.InnerRightContent>
+                  <Button Classes="tabClose" Command="{Binding ClearNavFilterCommand}" Margin="0,0,2,0" Opacity="1"
+                          IsVisible="{Binding NavFilter, Converter={StaticResource NotEmpty}}">
+                    <Path Data="{StaticResource IcoClose}" Fill="{DynamicResource TextSecondaryBrush}"
+                          Width="9" Height="9" Stretch="Uniform"/>
+                  </Button>
+                </TextBox.InnerRightContent>
+              </TextBox>
+            </DockPanel>
+          </Border>
+          <StackPanel Grid.Row="3" Margin="8,10" Spacing="6">
+            <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" IsVisible="{Binding IsSqlContext}">
+              <Button Classes="action" Padding="12,3" Content="表" Classes.active="{Binding Objects.IsTables}"
+                      Command="{Binding ShowCategoryCommand}" CommandParameter="{x:Static tabs:ObjectCategory.Tables}"/>
+              <Button Classes="action" Padding="12,3" Content="视图" Classes.active="{Binding Objects.IsViews}"
+                      Command="{Binding ShowCategoryCommand}" CommandParameter="{x:Static tabs:ObjectCategory.Views}"/>
+              <Button Classes="action" Padding="12,3" Content="函数" Classes.active="{Binding Objects.IsFunctions}"
+                      Command="{Binding ShowCategoryCommand}" CommandParameter="{x:Static tabs:ObjectCategory.Functions}"/>
+            </WrapPanel>
+            <Button Classes="action" Command="{Binding OpenRedisKeysFromToolbarCommand}" Content="浏览 Redis 键"
+                    IsVisible="{Binding IsRedisContext}" HorizontalAlignment="Stretch"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <GridSplitter Grid.Column="1" Width="4" ResizeDirection="Columns"/>
+
+      <!-- == 工作区 == -->
+      <Border Grid.Column="2" CornerRadius="10" ClipToBounds="True" Background="White" Padding="6,6,6,0">
+      <TabControl x:Name="WorkTabs" ItemsSource="{Binding Tabs}"
+                  SelectedItem="{Binding SelectedTab, Mode=TwoWay}"
+                  Background="{DynamicResource ContentBrush}">
+        <TabControl.ItemTemplate>
+          <DataTemplate DataType="tabs:TabBase">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <Image Source="{Binding ImageKey, Converter={StaticResource ResKey}}" Width="15" Height="15" VerticalAlignment="Center"
+                     IsVisible="{Binding CanClose}"/>
+              <TextBlock Text="{Binding Title}" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis"/>
+              <Button Classes="tabClose" Command="{Binding CloseCommand}" IsVisible="{Binding CanClose}" ToolTip.Tip="关闭 (Ctrl+W)">
+                <Path Data="{StaticResource IcoClose}" Fill="{DynamicResource TextSecondaryBrush}"
+                      Width="9" Height="9" Stretch="Uniform"/>
+              </Button>
+            </StackPanel>
+          </DataTemplate>
+        </TabControl.ItemTemplate>
+
+        <TabControl.DataTemplates>
+
+          <!-- ===== 对象页 ===== -->
+          <DataTemplate DataType="tabs:ObjectsTab">
+            <Grid RowDefinitions="Auto,*">
+              <Border Grid.Row="0" Background="{DynamicResource PanelBrush}"
+                      BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,0,0,1">
+                <DockPanel Margin="8,6">
+                  <!-- 右侧：放大镜，点开在工具栏里展开搜索框 -->
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <TextBox Classes="search" Width="180" Text="{Binding Filter, Mode=TwoWay}" PlaceholderText="搜索"
+                             IsVisible="{Binding SearchOpen}" x:Name="ObjectSearch"/>
+                    <ToggleButton Classes="iconTab" IsChecked="{Binding SearchOpen, Mode=TwoWay}" ToolTip.Tip="搜索" Padding="5,3">
+                      <Path Data="{StaticResource IcoSearch}" Fill="{DynamicResource TextSecondaryBrush}" Width="14" Height="14" Stretch="Uniform"/>
+                    </ToggleButton>
+                  </StackPanel>
+                  <WrapPanel Orientation="Horizontal" ItemSpacing="2" LineSpacing="3">
+                    <Button Classes="tool" Command="{ReflectionBinding $parent[Window].DataContext.OpenSelectedObjectCommand}" IsEnabled="{Binding HasSelection}">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Path Data="{StaticResource IcoOpenTable}" Fill="#A75126" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding OpenLabel}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="tool" Command="{ReflectionBinding $parent[Window].DataContext.DesignTableCommand}" IsVisible="{Binding IsTables}" IsEnabled="{Binding HasSelection}">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Path Data="{StaticResource IcoDesignTable}" Fill="#126756" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding DesignLabel}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="tool" Command="{ReflectionBinding $parent[Window].DataContext.NewTableCommand}" CommandParameter="{Binding Container}" IsVisible="{Binding IsTables}">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Path Data="{StaticResource IcoPlus}" Fill="#147862" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding NewLabel}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="tool" Command="{ReflectionBinding $parent[Window].DataContext.DropObjectCommand}" IsVisible="{Binding !IsFunctions}" IsEnabled="{Binding HasSelection}">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Path Data="{StaticResource IcoMinus}" Fill="#B13348" Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding DeleteLabel}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="tool" Command="{ReflectionBinding $parent[Window].DataContext.ImportWizardCommand}" CommandParameter="{Binding Selected}">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Path Data="{StaticResource IcoImport}" Fill="#126756" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                        <TextBlock Text="导入" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="tool" Command="{ReflectionBinding $parent[Window].DataContext.ExportObjectsCommand}" CommandParameter="{Binding Selected}">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <Path Data="{StaticResource IcoUpload}" Fill="#A75126" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center"/>
+                        <TextBlock Text="导出" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </Button>
+                  </WrapPanel>
+                </DockPanel>
+              </Border>
+
+              <Grid Grid.Row="1" Background="{DynamicResource ContentBrush}">
+                <!-- 详细信息视图：列随数据库变化 -->
+                <DataGrid x:Name="ObjectGrid" Classes="objects" ItemsSource="{Binding Items}" IsVisible="{Binding IsDetailView}"
+                          SelectedItem="{Binding Selected, Mode=TwoWay}"
+                          IsReadOnly="True" AutoGenerateColumns="False" CanUserResizeColumns="True" HeadersVisibility="Column"
+                          DoubleTapped="OnObjectGridDoubleTapped" ContextRequested="OnObjectGridContextRequested" KeyDown="OnObjectGridKeyDown">
+                  <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="名称" Width="240" SortMemberPath="Name">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="models:ObjectNode">
+                          <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="4,0">
+                            <Image Source="{Binding ImageKey, Converter={StaticResource ResKey}}" Width="16" Height="16" VerticalAlignment="Center"/>
+                            <Border Classes="nameCell"><TextBlock Text="{Binding Name}" VerticalAlignment="Center"/></Border>
+                          </StackPanel>
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="类型" Binding="{Binding KindName}" Width="80" IsVisible="{Binding ShowKind}"/>
+                    <DataGridTemplateColumn Header="行数" Width="90" IsVisible="{Binding ShowRows}">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="models:ObjectNode">
+                          <TextBlock Text="{Binding RowCountText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0"/>
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="占用空间" Width="100" IsVisible="{Binding ShowDataLength}">
+                      <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate DataType="models:ObjectNode">
+                          <TextBlock Text="{Binding DataLengthText}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0"/>
+                        </DataTemplate>
+                      </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="引擎" Binding="{Binding EngineText}" Width="80" IsVisible="{Binding ShowEngine}"/>
+                    <DataGridTextColumn Header="修改日期" Binding="{Binding ModifiedText}" Width="160" IsVisible="{Binding ShowModified}"/>
+                    <DataGridTextColumn Header="下一自增值" Binding="{Binding AutoIncrementText}" Width="110" IsVisible="{Binding ShowRows}"/>
+                    <DataGridTextColumn Header="注释" Binding="{Binding Comment}" Width="*"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+
+                <!-- 列表视图：图标 + 名称纵向平铺 -->
+                <ListBox Classes="objects" ItemsSource="{Binding ListItems}" SelectedItem="{Binding Selected, Mode=TwoWay}" IsVisible="{Binding IsListView}"
+                         Background="Transparent" BorderThickness="0" Padding="6,4"
+                         DoubleTapped="OnObjectGridDoubleTapped" ContextRequested="OnObjectGridContextRequested" KeyDown="OnObjectGridKeyDown"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                  <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel Orientation="Vertical"/></ItemsPanelTemplate>
+                  </ListBox.ItemsPanel>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate DataType="models:ObjectNode">
+                      <StackPanel Orientation="Horizontal" Spacing="4" Width="210" Height="20">
+                        <Image Source="{Binding ImageKey, Converter={StaticResource ResKey}}" Width="16" Height="16" VerticalAlignment="Center"/>
+                        <Border Classes="nameCell" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></Border>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Border IsVisible="{Binding !HasItems}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Background="#F1F7F4" CornerRadius="14" Padding="36,26">
+                  <StackPanel Spacing="12" HorizontalAlignment="Center">
+                    <TextBlock Text="对象浏览器" FontWeight="SemiBold" FontSize="18" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding Hint}" Classes="caption" TextWrapping="Wrap" MaxWidth="360" HorizontalAlignment="Center"/>
+                    <Button Classes="action primary" Content="添加数据源" HorizontalAlignment="Center"
+                            Command="{ReflectionBinding $parent[Window].DataContext.NewConnectionCommand}"/>
+                  </StackPanel>
+                </Border>
+                <Border Background="#FFF8E1" BorderBrush="#F0DFA8" BorderThickness="1" CornerRadius="2" Padding="8,4"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10"
+                        IsVisible="{Binding HasListOverflow}">
+                  <TextBlock Text="{Binding ListOverflowHint}" Classes="caption"/>
+                </Border>
+              </Grid>
+            </Grid>
+          </DataTemplate>
+
+          <!-- ===== 表数据页 ===== -->
+          <DataTemplate DataType="tabs:TableDataTab">
+            <views:TableDataView/>
+          </DataTemplate>
+
+          <!-- ===== 查询页 ===== -->
+          <DataTemplate DataType="tabs:QueryTab">
+            <views:QueryView/>
+          </DataTemplate>
+
+          <!-- ===== Redis：键浏览 / 命令行 ===== -->
+          <DataTemplate DataType="tabs:RedisKeysTab">
+            <views:RedisKeysView/>
+          </DataTemplate>
+          <DataTemplate DataType="tabs:RedisConsoleTab">
+            <views:RedisConsoleView/>
+          </DataTemplate>
+
+          <!-- ===== 在数据库中查找 ===== -->
+          <DataTemplate DataType="tabs:FindInDatabaseTab">
+            <views:FindInDatabaseView/>
+          </DataTemplate>
+
+          <!-- ===== 历史日志 ===== -->
+          <DataTemplate DataType="tabs:HistoryTab">
+            <views:HistoryView/>
+          </DataTemplate>
+
+          <!-- ===== 设计表 / 新建表页 ===== -->
+          <DataTemplate DataType="tabs:DesignTableTab">
+            <views:DesignTableView/>
+          </DataTemplate>
+        </TabControl.DataTemplates>
+      </TabControl>
+      </Border>
+
+      <GridSplitter Grid.Column="3" Width="4" ResizeDirection="Columns" IsVisible="{Binding ShowInfoPane}"/>
+
+      <Border Grid.Column="4" IsVisible="{Binding ShowInfoPane}" Background="#F9FCFA" CornerRadius="10" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,Auto,*" Margin="14,13">
+          <DockPanel>
+            <TextBlock Text="对象详情" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <Button Classes="tool" HorizontalAlignment="Right" Content="收起" Command="{Binding ToggleInfoPaneCommand}"/>
+          </DockPanel>
+          <StackPanel Grid.Row="1" Margin="0,18,0,10" Spacing="7" IsVisible="{Binding Info.HasObject}">
+            <TextBlock Text="{Binding Info.Subtitle}" Foreground="#126756"/>
+            <SelectableTextBlock Text="{Binding Info.Title}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,4,0,0">
+              <Button Classes="action" Classes.active="{Binding Info.IsGeneralPage}" Content="属性"
+                      Command="{Binding ShowInfoPageCommand}" CommandParameter="0"/>
+              <Button Classes="action" Classes.active="{Binding Info.IsDdlPage}" Content="DDL"
+                      Command="{Binding ShowInfoPageCommand}" CommandParameter="1" IsEnabled="{Binding Info.HasDdl}"/>
+            </StackPanel>
+          </StackPanel>
+          <ScrollViewer Grid.Row="2" IsVisible="{Binding Info.HasObject}">
+            <StackPanel>
+              <StackPanel IsVisible="{Binding Info.IsGeneralPage}">
+                <ItemsControl ItemsSource="{Binding Info.Path}" Margin="0,0,0,10">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:InfoPathItem">
+                      <StackPanel Orientation="Horizontal" Spacing="7" Height="22">
+                        <Border Classes="engineBadge" Background="{Binding BadgeColor}" IsVisible="{Binding IsBadge}" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding BadgeText}"/>
+                        </Border>
+                        <Image Source="{Binding ImageKey, Converter={StaticResource ResKey}}" Width="16" Height="16" IsVisible="{Binding IsImage}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Text}" VerticalAlignment="Center"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl ItemsSource="{Binding Info.Items}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:InfoItem">
+                      <StackPanel Margin="0,0,0,12">
+                        <TextBlock Text="{Binding Label}" FontSize="13" Foreground="#4D6964"/>
+                        <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <TextBox Grid.Row="2" Text="{Binding Info.Ddl}" IsReadOnly="True" AcceptsReturn="True" BorderThickness="0" CornerRadius="0"
+                   FontFamily="{DynamicResource MonoFont}" FontSize="11.5" Padding="10,0,8,8" VerticalContentAlignment="Top" TextWrapping="Wrap"
+                   Background="{DynamicResource ContentBrush}" IsVisible="{Binding Info.IsDdlPage}" Margin="0,4,0,0"/>
+
+          <TextBlock Grid.Row="2" Text="选择对象查看属性" Classes="caption" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     IsVisible="{Binding !Info.HasObject}"/>
+        </Grid>
+      </Border>
+        </Grid>
+
+    <!-- ============ 状态栏（左：选中数量；中：所在位置；右：视图与窗格切换） ============ -->
+    <Border Grid.Row="2" Classes="statusbar">
+      <Grid ColumnDefinitions="190,*,Auto" Margin="8,0,4,0">
+        <TextBlock Grid.Column="0" Text="{Binding SelectedTab.StatusText, FallbackValue=''}" TextTrimming="CharacterEllipsis"/>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+          <ItemsControl ItemsSource="{Binding Breadcrumb}" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="12"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:InfoPathItem">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Border Classes="engineBadge" Width="14" Height="14" Background="{Binding BadgeColor}" IsVisible="{Binding IsBadge}" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding BadgeText}" FontSize="9"/>
+                  </Border>
+                  <Image Source="{Binding ImageKey, Converter={StaticResource ResKey}}" Width="14" Height="14" IsVisible="{Binding IsImage}" VerticalAlignment="Center"/>
+                  <TextBlock Text="{Binding Text}" VerticalAlignment="Center"/>
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding Status}" Margin="16,0,0,0" TextTrimming="CharacterEllipsis"/>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding MemoryInfo}" Margin="0,0,12,0"/>
+          <ToggleButton Classes="status" IsChecked="{Binding Objects.IsListView, Mode=OneWay}" Command="{Binding SetObjectViewCommand}" CommandParameter="list" ToolTip.Tip="列表" Content="列表" Padding="7,0"/>
+          <ToggleButton Classes="status" IsChecked="{Binding Objects.IsDetailView, Mode=OneWay}" Command="{Binding SetObjectViewCommand}" CommandParameter="detail" ToolTip.Tip="详细信息" Content="明细" Padding="7,0"/>
+          <Border Width="1" Height="12" Background="{DynamicResource BorderStrongBrush}" Margin="5,0"/>
+          <ToggleButton Classes="status" IsChecked="{Binding ShowNavPane, Mode=TwoWay}" ToolTip.Tip="导航窗格" Content="侧栏" Padding="7,0"/>
+          <ToggleButton Classes="status" IsChecked="{Binding ShowInfoPane, Mode=TwoWay}" ToolTip.Tip="信息窗格" Content="详情" Padding="7,0"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

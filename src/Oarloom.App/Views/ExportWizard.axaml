@@ -1,0 +1,98 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Oarloom.App.ViewModels"
+        xmlns:ex="clr-namespace:Oarloom.Core.Export;assembly=Oarloom.Core"
+        xmlns:views="clr-namespace:Oarloom.App.Views"
+        x:Class="Oarloom.App.Views.ExportWizard"
+        x:DataType="vm:ExportWizardViewModel"
+        Title="导出向导" Width="680" Height="500" MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource FontSizeNormal}"
+        Background="{DynamicResource ChromeBrush}">
+  <Window.Resources>
+    <views:ExportFormatNameConverter x:Key="FormatName"/>
+  </Window.Resources>
+
+  <Grid RowDefinitions="Auto,*,Auto">
+    <!-- 标题条：当前步骤 -->
+    <Border Grid.Row="0" Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
+            BorderThickness="0,0,0,1" Padding="14,10">
+      <StackPanel Orientation="Horizontal" Spacing="11">
+        <Path Data="{StaticResource IcoUpload}" Fill="{DynamicResource AccentBrush}" Width="28" Height="28" Stretch="Uniform"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding StepTitle}" FontSize="14" FontWeight="SemiBold"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Panel Grid.Row="1" Margin="16,12">
+      <!-- ① 格式 -->
+      <ItemsControl ItemsSource="{Binding Formats}" IsVisible="{Binding IsStep0}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="ex:ExportFormat">
+            <RadioButton GroupName="fmt" Margin="0,3" Content="{Binding Converter={StaticResource FormatName}}"
+                         Tag="{Binding}" IsCheckedChanged="OnFormatChecked"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- ② 对象与目标文件 -->
+      <Grid RowDefinitions="Auto,*,Auto" IsVisible="{Binding IsStep1}">
+        <DockPanel Grid.Row="0" Margin="0,0,0,8">
+          <TextBlock DockPanel.Dock="Left" Text="导出到文件夹" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <Button DockPanel.Dock="Right" Content="浏览..." Command="{Binding BrowseFolderCommand}" Margin="6,0,0,0" Height="26"/>
+          <TextBox Text="{Binding OutputFolder, Mode=TwoWay}"/>
+        </DockPanel>
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Items}" AutoGenerateColumns="False" CanUserResizeColumns="True"
+                  HeadersVisibility="Column" BorderThickness="1" BorderBrush="{DynamicResource BorderStrongBrush}">
+          <DataGrid.Columns>
+            <DataGridCheckBoxColumn Header="" Binding="{Binding Checked, Mode=TwoWay}" Width="36"/>
+            <DataGridTextColumn Header="源对象" Binding="{Binding SourceText}" IsReadOnly="True" Width="220"/>
+            <DataGridTextColumn Header="目标文件" Binding="{Binding FileName, Mode=TwoWay}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6" Margin="0,8,0,0">
+          <Button Content="全选" Command="{Binding SelectAllCommand}" CommandParameter="{x:True}" Height="24"/>
+          <Button Content="全部取消" Command="{Binding SelectAllCommand}" CommandParameter="{x:False}" Height="24"/>
+          <TextBlock Text="{Binding ProgressText}" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- ③ 附加选项 -->
+      <StackPanel IsVisible="{Binding IsStep2}" Spacing="10">
+        <CheckBox Content="包含列的标题" IsChecked="{Binding IncludeHeader, Mode=TwoWay}" IsVisible="{Binding ShowHeaderOption}"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowDelimiterOption}">
+          <TextBlock Text="字段分隔符" VerticalAlignment="Center" Width="90"/>
+          <ComboBox ItemsSource="{Binding Delimiters}" SelectedItem="{Binding Delimiter, Mode=TwoWay}" Width="140"/>
+        </StackPanel>
+        <CheckBox Content="写入 UTF-8 BOM（用 Excel 直接打开时中文不乱码）" IsChecked="{Binding Utf8Bom, Mode=TwoWay}" IsVisible="{Binding ShowBomOption}"/>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding ShowSqlOption}">
+          <TextBlock Text="每条 INSERT 包含的行数" VerticalAlignment="Center"/>
+          <NumericUpDown Value="{Binding RowsPerInsert, Mode=TwoWay}" Minimum="1" Maximum="10000" Width="130" FormatString="0"/>
+        </StackPanel>
+        <TextBlock Classes="caption" TextWrapping="Wrap" Margin="0,6,0,0"
+                   Text="导出按行流式写入文件，大表也不会占用大量内存；导出过程中可以随时停止，未完成的文件不会保留。"/>
+      </StackPanel>
+
+      <!-- ④ 开始：日志 -->
+      <Grid RowDefinitions="*,Auto" IsVisible="{Binding IsStep3}">
+        <TextBox Text="{Binding Log}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                 FontFamily="{DynamicResource MonoFont}" VerticalContentAlignment="Top"
+                 Background="{DynamicResource ContentBrush}"/>
+        <TextBlock Grid.Row="1" Text="{Binding ProgressText}" Margin="0,8,0,0"/>
+      </Grid>
+    </Panel>
+
+    <!-- 底部按钮 -->
+    <Border Grid.Row="2" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,1,0,0" Padding="14,10">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Content="&lt; 上一步" Width="84" Height="26" Command="{Binding BackCommand}" IsEnabled="{Binding CanBack}"/>
+        <Button Content="下一步 &gt;" Width="84" Height="26" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}"/>
+        <Button Content="开始" Width="72" Height="26" Command="{Binding StartCommand}" IsVisible="{Binding IsStep3}" IsDefault="True"/>
+        <Button Content="停止" Width="72" Height="26" Command="{Binding StopCommand}" IsVisible="{Binding IsRunning}"/>
+        <Button Content="打开文件夹" Width="84" Height="26" Click="OnOpenFolder" IsVisible="{Binding Finished}"/>
+        <Button Content="关闭" Width="72" Height="26" Click="OnClose" IsEnabled="{Binding !IsRunning}"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

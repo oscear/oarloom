@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tabs="clr-namespace:Oarloom.App.ViewModels.Tabs"
+             xmlns:ae="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+             x:Class="Oarloom.App.Views.HistoryView"
+             x:DataType="tabs:HistoryTab">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,0,0,1">
+      <DockPanel Margin="4,3">
+        <TextBox DockPanel.Dock="Right" Text="{Binding Search, Mode=TwoWay}" Width="240" Height="24" PlaceholderText="搜索 SQL、连接名…"/>
+        <StackPanel Orientation="Horizontal" Spacing="3">
+          <Button Classes="tool" Command="{Binding ClearCommand}" ToolTip.Tip="清空当前记录">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Path Data="{StaticResource IcoClose}" Fill="{DynamicResource DangerBrush}" Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center"/>
+              <TextBlock Text="清空" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <ToggleButton Classes="tool" Content="自动换行" IsChecked="{Binding WordWrap, Mode=TwoWay}"/>
+          <ToggleButton Classes="tool" Content="只显示错误" IsChecked="{Binding ErrorOnly, Mode=TwoWay}"/>
+          <ToggleButton Classes="tool" Content="暂停" IsChecked="{Binding Paused, Mode=TwoWay}" ToolTip.Tip="暂停后新执行的语句不再追加"/>
+          <Border Classes="sep" Margin="4,3"/>
+          <Button Classes="tool" x:Name="CopyButton" Content="复制" ToolTip.Tip="复制选中的内容（没选中时复制全部）"/>
+          <Button Classes="tool" Command="{Binding OpenFolderCommand}" Content="打开日志文件夹" IsVisible="{Binding HasHistoryFolder}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <ae:TextEditor Grid.Row="1" x:Name="LogEditor" IsReadOnly="True" ShowLineNumbers="True"
+                   FontFamily="{DynamicResource MonoFont}" FontSize="12.5" Padding="6,4,0,0"
+                   Background="{DynamicResource ContentBrush}"
+                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+    <Border Grid.Row="2" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,1,0,0" Padding="8,2">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Right" Text="{Binding LastRefresh}" Classes="caption"/>
+        <TextBlock Text="{Binding StatusText}" Classes="caption"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

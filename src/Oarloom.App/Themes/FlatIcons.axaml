@@ -1,0 +1,39 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DrawingImage x:Key="ImgTable">
+    <GeometryDrawing Brush="#177364" Geometry="M1,3H23V21H1ZM3,8V12H8V8ZM10,8V12H21V8ZM3,14V19H8V14ZM10,14V19H21V14Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgQuery">
+    <GeometryDrawing Brush="#A75126" Geometry="M1,4L4,2L14,12L4,22L1,20L9,12ZM13,19H24V22H13Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgDatabase">
+    <GeometryDrawing Brush="#136361" Geometry="M2,7L12,1L22,7L12,13ZM2,10L12,16L22,10V13L12,19L2,13ZM2,16L12,22L22,16V19L12,25L2,19Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgDatabaseClosed">
+    <GeometryDrawing Brush="#899E99" Geometry="M2,7L12,1L22,7L12,13ZM2,10L12,16L22,10V13L12,19L2,13ZM2,16L12,22L22,16V19L12,25L2,19Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgSchema">
+    <GeometryDrawing Brush="#745999" Geometry="M7,1H17V8H13V11H21V15H24V23H16V15H19V13H5V15H8V23H0V15H3V11H11V8H7Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgView">
+    <GeometryDrawing Brush="#35649B" Geometry="M1,2H18V6H4V17H1ZM6,8H23V22H6ZM9,11V19H20V11Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgFunction">
+    <GeometryDrawing Brush="#92546D" Geometry="M3,14V11H8L9,7Q10,1 17,2L20,3L19,6Q13,4 12,8L11,11H17V14H10L9,18Q8,24 1,22L2,19Q5,20 6,17L7,14Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgProcedure">
+    <GeometryDrawing Brush="#67539C" Geometry="M1,6H5V3H9V6H23V9H9V12H5V9H1ZM1,15H15V12H19V15H23V18H19V21H15V18H1Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgError">
+    <GeometryDrawing Brush="#B1384B" Geometry="M12,1L24,22H0ZM11,8V15H13V8ZM11,17V20H13V17Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgObjects">
+    <GeometryDrawing Brush="#41645C" Geometry="M2,2H11V11H2ZM13,2H22V11H13ZM2,13H11V22H2ZM13,13H22V22H13Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgInfo">
+    <GeometryDrawing Brush="#136361" Geometry="M3,2H21V22H3ZM10,5V8H14V5ZM10,10V19H14V10Z"/>
+  </DrawingImage>
+  <DrawingImage x:Key="ImgDdl">
+    <GeometryDrawing Brush="#8F502C" Geometry="M4,1H15L21,7V23H4ZM7,4V20H18V10H12V4Z"/>
+  </DrawingImage>
+</ResourceDictionary>

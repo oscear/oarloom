@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tabs="clr-namespace:Oarloom.App.ViewModels.Tabs"
+             x:Class="Oarloom.App.Views.RedisKeysView"
+             x:DataType="tabs:RedisKeysTab">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+    <!-- 工具栏：和表数据页一个风格 -->
+    <Border Grid.Row="0" Background="{DynamicResource ContentBrush}"
+            BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,0,0,1">
+      <DockPanel Margin="4,3">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+          <TextBlock Text="键名模式" Classes="caption" VerticalAlignment="Center"/>
+          <TextBox x:Name="PatternBox" Text="{Binding Pattern, Mode=TwoWay}" Width="200" Height="24"
+                   PlaceholderText="例如 user:*，留空为全部"/>
+          <Button Classes="tool" Content="查找" Command="{Binding ApplyPatternCommand}"/>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button Classes="tool" Command="{Binding LoadCommand}" ToolTip.Tip="重新列出键 (F5)">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Path Data="{StaticResource IcoRefresh}" Fill="{DynamicResource TextPrimaryBrush}" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+              <TextBlock Text="刷新" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Border Classes="sep" Margin="4,3"/>
+          <Button Classes="tool" Command="{Binding NewKeyCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Path Data="{StaticResource IcoPlus}" Fill="{DynamicResource SuccessBrush}" Width="12" Height="12" Stretch="Uniform" VerticalAlignment="Center"/>
+              <TextBlock Text="新建键" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+          <Button Classes="tool" Content="删除键" Command="{Binding DeleteKeyCommand}" IsEnabled="{Binding HasSelection}"/>
+          <Button Classes="tool" Content="重命名" Command="{Binding RenameKeyCommand}" IsEnabled="{Binding HasSelection}"/>
+          <Button Classes="tool" Content="设置过期" Command="{Binding SetTtlCommand}" IsEnabled="{Binding HasSelection}"/>
+          <Border Classes="sep" Margin="4,3"/>
+          <Button Classes="tool" x:Name="ConsoleButton">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <Path Data="{StaticResource IcoQuery}" Fill="{DynamicResource AccentBrush}" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+              <TextBlock Text="命令行" VerticalAlignment="Center"/>
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- 出错提示，和表数据页同款 -->
+    <Border Grid.Row="1" IsVisible="{Binding HasError}" Background="#FDECEA" BorderBrush="#F5C2BE" BorderThickness="0,0,0,1" Padding="10,6">
+      <DockPanel>
+        <Path DockPanel.Dock="Left" Data="{StaticResource IcoError}" Fill="{DynamicResource DangerBrush}"
+              Width="15" Height="15" Stretch="Uniform" VerticalAlignment="Top" Margin="0,1,8,0"/>
+        <SelectableTextBlock Text="{Binding ErrorMessage}" Foreground="#A50E0E" TextWrapping="Wrap"/>
+      </DockPanel>
+    </Border>
+
+    <!-- 上：键列表；下：选中键的值 -->
+    <Grid Grid.Row="2" RowDefinitions="*,4,2*">
+      <DataGrid Grid.Row="0" x:Name="KeyGrid" ItemsSource="{Binding Keys}" SelectedItem="{Binding SelectedKey, Mode=TwoWay}"
+                AutoGenerateColumns="False" IsReadOnly="True" CanUserResizeColumns="True" HeadersVisibility="Column"
+                SelectionMode="Single">
+        <DataGrid.Columns>
+          <!-- 键列表的列：键 / 类型 / 值 / 大小，过期时间是我们额外加的一列 -->
+          <DataGridTextColumn Header="键" Binding="{Binding Key}" Width="260"/>
+          <DataGridTextColumn Header="类型" Binding="{Binding Type}" Width="80"/>
+          <DataGridTextColumn Header="值" Binding="{Binding Preview}" Width="*"/>
+          <DataGridTextColumn Header="大小" Binding="{Binding BytesText}" Width="90"/>
+          <DataGridTextColumn Header="长度" Binding="{Binding LengthText}" Width="80"/>
+          <DataGridTextColumn Header="过期时间" Binding="{Binding TtlText}" Width="110"/>
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <GridSplitter Grid.Row="1" Height="4" HorizontalAlignment="Stretch"/>
+
+      <Grid Grid.Row="2" RowDefinitions="Auto,*">
+        <Border Grid.Row="0" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,1,0,1" Padding="6,3">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+              <Button Classes="tool" Content="添加" Command="{Binding AddValueCommand}" IsVisible="{Binding IsCollectionValue}"/>
+              <Button Classes="tool" Content="加载更多" Command="{Binding LoadMoreValuesCommand}" IsVisible="{Binding ValueHasMore}"/>
+              <Button Classes="tool" Content="保存" Command="{Binding SaveValuesCommand}" IsVisible="{Binding IsCollectionValue}"/>
+              <Button Classes="tool" Content="保存" Command="{Binding SaveStringCommand}" IsVisible="{Binding IsStringValue}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Text="{Binding ValueTitle}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding ValueInfo}" Classes="caption" VerticalAlignment="Center"/>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <!-- 字符串：直接编辑文本 -->
+        <TextBox Grid.Row="1" Text="{Binding StringValue, Mode=TwoWay}" IsVisible="{Binding IsStringValue}"
+                 AcceptsReturn="True" TextWrapping="Wrap" FontFamily="{DynamicResource MonoFont}"
+                 BorderThickness="0" CornerRadius="0" VerticalContentAlignment="Top" Padding="6,4"/>
+
+        <!-- 哈希 / 列表 / 集合 / 有序集：表格里就地改 -->
+        <DataGrid Grid.Row="1" x:Name="ValueGrid" ItemsSource="{Binding Values}" IsVisible="{Binding IsCollectionValue}"
+                  AutoGenerateColumns="False" CanUserResizeColumns="True" HeadersVisibility="Column" SelectionMode="Extended">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="字段 / 下标" Binding="{Binding Field, Mode=TwoWay}" Width="200"
+                              IsVisible="{Binding $parent[UserControl].((tabs:RedisKeysTab)DataContext).HasFieldColumn}"/>
+            <DataGridTextColumn Header="值" Binding="{Binding Value, Mode=TwoWay}" Width="*"/>
+            <DataGridTextColumn Header="分值" Binding="{Binding Score, Mode=TwoWay}" Width="120" IsVisible="{Binding $parent[UserControl].((tabs:RedisKeysTab)DataContext).IsSorted}"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+    </Grid>
+
+    <!-- 状态行 -->
+    <Border Grid.Row="3" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="tool" Content="加载更多键" Command="{Binding ScanMoreCommand}" IsVisible="{Binding HasMore}"/>
+        <Button DockPanel.Dock="Right" Classes="tool" Content="停止" Command="{Binding StopCommand}" IsVisible="{Binding IsBusy}"/>
+        <TextBlock Text="{Binding StatusText}" Classes="caption" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

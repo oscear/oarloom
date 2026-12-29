@@ -1,0 +1,174 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Oarloom.App.ViewModels"
+        xmlns:im="clr-namespace:Oarloom.Core.Import;assembly=Oarloom.Core"
+        xmlns:ctl="clr-namespace:Oarloom.App.Controls"
+        xmlns:views="clr-namespace:Oarloom.App.Views"
+        x:Class="Oarloom.App.Views.ImportWizard"
+        x:DataType="vm:ImportWizardViewModel"
+        Title="导入向导" Width="860" Height="600" MinWidth="700" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource FontSizeNormal}"
+        Background="{DynamicResource ChromeBrush}">
+  <Window.Resources>
+    <views:ImportNameConverter x:Key="Names"/>
+  </Window.Resources>
+
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Grid.Row="0" Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,0,0,1" Padding="14,10">
+      <StackPanel Orientation="Horizontal" Spacing="11">
+        <Path Data="{StaticResource IcoImport}" Fill="{DynamicResource AccentBrush}" Width="26" Height="26" Stretch="Uniform"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding StepTitle}" FontSize="14" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding TargetScope, StringFormat='导入到：{0}'}" Classes="caption"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <Panel Grid.Row="1" Margin="16,12">
+      <!-- ① 格式与文件 -->
+      <StackPanel IsVisible="{Binding IsStep0}" Spacing="10">
+        <TextBlock Text="导入类型"/>
+        <ItemsControl ItemsSource="{Binding Formats}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:ImportFileFormat">
+              <RadioButton GroupName="importFormat" Margin="0,2" Content="{Binding Converter={StaticResource Names}}" Tag="{Binding}" IsCheckedChanged="OnFormatChecked"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="源文件" Margin="0,8,0,0"/>
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="..." Command="{Binding BrowseCommand}" Width="36" Height="26" Margin="6,0,0,0"/>
+          <TextBox Text="{Binding FilePath, Mode=TwoWay}" Height="26"/>
+        </DockPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsText}">
+          <TextBlock Text="编码" VerticalAlignment="Center" Width="60"/>
+          <ComboBox ItemsSource="{Binding Encodings}" SelectedItem="{Binding Encoding, Mode=TwoWay}" Width="160" Height="26"/>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- ② 分隔符与数据行（带预览） -->
+      <Grid IsVisible="{Binding IsStep1}" RowDefinitions="Auto,Auto,*">
+        <WrapPanel Grid.Row="0" ItemSpacing="10" LineSpacing="6">
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsText}">
+            <TextBlock Text="字段分隔符" VerticalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding Delimiters}" SelectedItem="{Binding Delimiter, Mode=TwoWay}" Width="110" Height="26"/>
+            <TextBlock Text="文本限定符" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            <ComboBox ItemsSource="{Binding Qualifiers}" SelectedItem="{Binding Qualifier, Mode=TwoWay}" Width="110" Height="26"/>
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding IsExcel}">
+            <TextBlock Text="工作表" VerticalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding Sheets}" SelectedItem="{Binding Sheet, Mode=TwoWay}" Width="180" Height="26"/>
+          </StackPanel>
+        </WrapPanel>
+        <WrapPanel Grid.Row="1" ItemSpacing="10" LineSpacing="6" Margin="0,8">
+          <TextBlock Text="字段名行" VerticalAlignment="Center"/>
+          <TextBox Text="{Binding HeaderRow, Mode=TwoWay}" Width="56" Height="26" ToolTip.Tip="0 表示没有字段名行"/>
+          <TextBlock Text="第一个数据行" VerticalAlignment="Center"/>
+          <TextBox Text="{Binding FirstDataRow, Mode=TwoWay}" Width="56" Height="26"/>
+          <TextBlock Text="最后一个数据行" VerticalAlignment="Center"/>
+          <TextBox Text="{Binding LastDataRow, Mode=TwoWay}" Width="72" Height="26" ToolTip.Tip="0 表示到文件末尾"/>
+          <CheckBox Content="空字符串视为 NULL（文本字段除外）" IsChecked="{Binding EmptyAsNull, Mode=TwoWay}"/>
+          <Button Content="刷新预览" Command="{Binding RefreshPreviewCommand}" Height="26"/>
+          <TextBlock Text="{Binding PreviewInfo}" Classes="caption" VerticalAlignment="Center"/>
+        </WrapPanel>
+        <DataGrid Grid.Row="2" ItemsSource="{Binding PreviewRows}" ctl:GridColumns.Source="{Binding PreviewColumns}"
+                  IsReadOnly="True" AutoGenerateColumns="False" CanUserResizeColumns="True" HeadersVisibility="All"
+                  BorderThickness="1" BorderBrush="{DynamicResource BorderStrongBrush}"/>
+      </Grid>
+
+      <!-- ③ 目标表 -->
+      <StackPanel IsVisible="{Binding IsStep2}" Spacing="10">
+        <RadioButton GroupName="target" Content="导入到已有的表" IsChecked="{Binding UseExistingTable, Mode=TwoWay}"/>
+        <ComboBox ItemsSource="{Binding ExistingTables}" SelectedItem="{Binding SelectedTable, Mode=TwoWay}" Width="320" Height="26" Margin="24,0,0,0"
+                  IsEnabled="{Binding UseExistingTable}"/>
+        <RadioButton GroupName="target" Content="新建表" IsChecked="{Binding !UseExistingTable, Mode=OneWay}" x:Name="NewTableRadio"/>
+        <TextBox Text="{Binding NewTableName, Mode=TwoWay}" Width="320" Height="26" Margin="24,0,0,0" HorizontalAlignment="Left"
+                 IsEnabled="{Binding !UseExistingTable}" PlaceholderText="新表名"/>
+        <TextBlock Classes="caption" Margin="24,0,0,0" Text="新建表时按预览数据推断字段类型，下一步可以修改类型和主键。"/>
+      </StackPanel>
+
+      <!-- ④ 字段映射 -->
+      <Grid IsVisible="{Binding IsStep3}" RowDefinitions="Auto,*">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+          <Button Content="按名称匹配" Command="{Binding MatchByNameCommand}" Height="26"/>
+          <Button Content="按位置匹配" Command="{Binding MatchByPositionCommand}" Height="26"/>
+          <Button Content="全部忽略" Command="{Binding IgnoreAllCommand}" Height="26"/>
+          <TextBlock Classes="caption" VerticalAlignment="Center" Margin="10,0,0,0" Text="勾选「主键」的字段用于匹配已有记录（更新、删除等模式需要）"/>
+        </StackPanel>
+        <DataGrid Grid.Row="1" x:Name="FieldGrid" ItemsSource="{Binding Fields}" AutoGenerateColumns="False" CanUserResizeColumns="True"
+                  HeadersVisibility="Column" BorderThickness="1" BorderBrush="{DynamicResource BorderStrongBrush}" RowHeight="28">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="源字段" Binding="{Binding SourceName}" IsReadOnly="True" Width="170"/>
+            <DataGridTextColumn Header="示例值" Binding="{Binding Sample}" IsReadOnly="True" Width="150"/>
+            <DataGridTemplateColumn Header="目标字段" Width="200">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:ImportFieldRow">
+                  <ComboBox ItemsSource="{Binding TargetChoices}" SelectedItem="{Binding Target, Mode=TwoWay}" HorizontalAlignment="Stretch" Height="24" Margin="2,0"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="类型（新表）" Width="150">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:ImportFieldRow">
+                  <TextBox Text="{Binding Type, Mode=TwoWay}" Height="24" Margin="2,0" IsEnabled="{ReflectionBinding $parent[Window].DataContext.IsNewTable}"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn Header="主键" Width="72">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:ImportFieldRow">
+                  <CheckBox IsChecked="{Binding IsKey, Mode=TwoWay}" HorizontalAlignment="Center" IsEnabled="{Binding !IsIgnored}"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+
+      <!-- ⑤ 导入模式 -->
+      <StackPanel IsVisible="{Binding IsStep4}" Spacing="6">
+        <ItemsControl ItemsSource="{Binding Modes}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="im:ImportMode">
+              <RadioButton GroupName="importMode" Margin="0,3" Content="{Binding Converter={StaticResource Names}}" Tag="{Binding}" IsCheckedChanged="OnModeChecked"/>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="caption" Text="没有勾选主键时，只能用「追加」和「复制」。" IsVisible="{Binding !HasKey}" Foreground="{DynamicResource DangerBrush}"/>
+        <CheckBox Content="遇到错误继续（出错的行记入日志并跳过）" IsChecked="{Binding ContinueOnError, Mode=TwoWay}" Margin="0,10,0,0"/>
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <TextBlock Text="每" VerticalAlignment="Center"/>
+          <TextBox Text="{Binding CommitEvery, Mode=TwoWay}" Width="80" Height="26"/>
+          <TextBlock Text="行提交一次" VerticalAlignment="Center"/>
+        </StackPanel>
+      </StackPanel>
+
+      <!-- ⑥ 开始 -->
+      <Grid IsVisible="{Binding IsStep5}" RowDefinitions="Auto,*">
+        <Border Grid.Row="0" Padding="10,8" Margin="0,0,0,8" Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+          <StackPanel Spacing="6">
+            <TextBlock Text="{Binding StatsText}" FontWeight="SemiBold"/>
+            <ProgressBar IsIndeterminate="{Binding IsRunning}" Height="6"/>
+          </StackPanel>
+        </Border>
+        <TextBox Grid.Row="1" Text="{Binding Log}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                 FontFamily="{DynamicResource MonoFont}" VerticalContentAlignment="Top"/>
+      </Grid>
+    </Panel>
+
+    <Border Grid.Row="2" Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,1,0,0" Padding="14,8">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Text="{Binding Error}" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+          <Button Content="&lt; 上一步" Command="{Binding BackCommand}" IsEnabled="{Binding CanBack}" MinWidth="80"/>
+          <Button Content="下一步 &gt;" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}" MinWidth="80" IsVisible="{Binding !IsStep4}"/>
+          <Button Content="开始" Command="{Binding StartCommand}" MinWidth="80" Classes="accent" IsVisible="{Binding IsStep4}"/>
+          <Button Content="开始" Command="{Binding StartCommand}" MinWidth="80" IsVisible="{Binding Finished}"/>
+          <Button Content="停止" Command="{Binding StopCommand}" MinWidth="80" IsVisible="{Binding IsStep5}"/>
+          <Button Content="关闭" x:Name="CloseButton" MinWidth="80" IsEnabled="{Binding !IsRunning}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

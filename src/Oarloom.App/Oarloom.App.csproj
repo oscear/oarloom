@@ -1,0 +1,69 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>Oarloom</AssemblyName>
+    <RootNamespace>Oarloom.App</RootNamespace>
+    <Version>0.9.0</Version>
+    <Product>Oarloom</Product>
+    <Company>Oarloom</Company>
+    <Description>轻量数据库客户端 — 支持 MySQL / PostgreSQL / 达梦 / 人大金仓 / SQLite / Redis</Description>
+    <Authors>oscear</Authors>
+    <Copyright>Copyright 2026 oscear. Licensed under the Apache License 2.0.</Copyright>
+    <ApplicationIcon>Assets/app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- 发布形态：单文件自包含，用户机器不需要装 .NET 运行时，双击即用。
+       只在指定目标平台发布时生效，否则开发工具（截图工具）无法引用本项目。 -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>true</SelfContained>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!-- 不开 trimming：达梦/金仓驱动内部大量反射，裁剪会在运行时才炸，得不偿失 -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <!-- 分层编译 + ReadyToRun 提升冷启动，这是「感觉快」的关键 -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <!-- .NET 10 自包含发布默认把运行时+全部依赖合成一个 composite 镜像编译，单进程要 1G 以上内存；
+         运行时自带程序集本就是预编译好的，逐个编译对冷启动几乎无差别 -->
+    <PublishReadyToRunComposite>false</PublishReadyToRunComposite>
+    <TieredPGO>true</TieredPGO>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <!-- 只带中文资源（AvaloniaEdit 搜索面板等），其它语言的附属程序集不打包 -->
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <!-- 服务端 GC 在客户端反而更费内存，显式用工作站 GC -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <!-- Redis 驱动泛型展开极多，预编译单进程要吃 1G 以上内存；它只在连 Redis 时才加载，走 JIT 即可 -->
+  <ItemGroup>
+    <PublishReadyToRunExclude Include="StackExchange.Redis.dll" />
+    <PublishReadyToRunExclude Include="Pipelines.Sockets.Unofficial.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Models\" />
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.2" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Oarloom.Core\Oarloom.Core.csproj" />
+  </ItemGroup>
+</Project>

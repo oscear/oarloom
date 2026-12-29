@@ -1,0 +1,86 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Color x:Key="ChromeBg">#EDF3F0</Color>
+  <Color x:Key="ContentBg">#FFFFFF</Color>
+  <Color x:Key="PanelBg">#F6FAF8</Color>
+  <Color x:Key="ToolbarTop">#EFF5F0</Color>
+  <Color x:Key="ToolbarBottom">#EFF5F0</Color>
+  <Color x:Key="BorderStrong">#C7D8D2</Color>
+  <Color x:Key="BorderSoft">#E2ECE8</Color>
+  <Color x:Key="Splitter">#E5EEE9</Color>
+  <Color x:Key="SelectBg">#CCECE2</Color>
+  <Color x:Key="SelectBgInactive">#E1EBE6</Color>
+  <Color x:Key="HoverBg">#EDF7F2</Color>
+  <Color x:Key="SelectBorder">#147862</Color>
+  <Color x:Key="TextPrimary">#172F2D</Color>
+  <Color x:Key="TextSecondary">#4D6964</Color>
+  <Color x:Key="TextDisabled">#829791</Color>
+  <Color x:Key="TextOnAccent">#FFFFFF</Color>
+  <Color x:Key="TreeSelectBg">#CEEDE3</Color>
+  <Color x:Key="NameSelectBg">#126756</Color>
+  <Color x:Key="Accent">#10705E</Color>
+  <Color x:Key="Danger">#B13348</Color>
+  <Color x:Key="Success">#187654</Color>
+  <Color x:Key="GridAltRow">#F6FAF8</Color>
+  <Color x:Key="GridHeaderTop">#E9F2EE</Color>
+  <Color x:Key="GridHeaderBottom">#E9F2EE</Color>
+  <Color x:Key="FindHighlight">#FCE3A9</Color>
+  <Color x:Key="NullCellText">#7C8A88</Color>
+  <Color x:Key="IconConnection">#10705E</Color>
+  <Color x:Key="IconDatabase">#136361</Color>
+  <Color x:Key="IconSchema">#745999</Color>
+  <Color x:Key="IconTable">#177364</Color>
+  <Color x:Key="IconView">#35649B</Color>
+  <Color x:Key="IconFunction">#92546D</Color>
+  <Color x:Key="IconQuery">#A75126</Color>
+  <Color x:Key="IconFolder">#A97931</Color>
+  <Color x:Key="IconClosed">#899E99</Color>
+
+  <SolidColorBrush x:Key="ChromeBrush"          Color="{StaticResource ChromeBg}"/>
+  <SolidColorBrush x:Key="ContentBrush"         Color="{StaticResource ContentBg}"/>
+  <SolidColorBrush x:Key="PanelBrush"           Color="{StaticResource PanelBg}"/>
+  <SolidColorBrush x:Key="BorderStrongBrush"    Color="{StaticResource BorderStrong}"/>
+  <SolidColorBrush x:Key="BorderSoftBrush"      Color="{StaticResource BorderSoft}"/>
+  <SolidColorBrush x:Key="SplitterBrush"        Color="{StaticResource Splitter}"/>
+  <SolidColorBrush x:Key="SelectBrush"          Color="{StaticResource SelectBg}"/>
+  <SolidColorBrush x:Key="SelectInactiveBrush"  Color="{StaticResource SelectBgInactive}"/>
+  <SolidColorBrush x:Key="HoverBrush"           Color="{StaticResource HoverBg}"/>
+  <SolidColorBrush x:Key="SelectBorderBrush"    Color="{StaticResource SelectBorder}"/>
+  <SolidColorBrush x:Key="TextPrimaryBrush"     Color="{StaticResource TextPrimary}"/>
+  <SolidColorBrush x:Key="TextSecondaryBrush"   Color="{StaticResource TextSecondary}"/>
+  <SolidColorBrush x:Key="TextDisabledBrush"    Color="{StaticResource TextDisabled}"/>
+  <SolidColorBrush x:Key="AccentBrush"          Color="{StaticResource Accent}"/>
+  <SolidColorBrush x:Key="DangerBrush"          Color="{StaticResource Danger}"/>
+  <SolidColorBrush x:Key="GridAltRowBrush"      Color="{StaticResource GridAltRow}"/>
+  <SolidColorBrush x:Key="FindHighlightBrush"   Color="{StaticResource FindHighlight}"/>
+  <SolidColorBrush x:Key="NullCellBrush"        Color="{StaticResource NullCellText}"/>
+
+  <SolidColorBrush x:Key="IconConnectionBrush"  Color="{StaticResource IconConnection}"/>
+  <SolidColorBrush x:Key="IconDatabaseBrush"    Color="{StaticResource IconDatabase}"/>
+  <SolidColorBrush x:Key="IconSchemaBrush"      Color="{StaticResource IconSchema}"/>
+  <SolidColorBrush x:Key="IconTableBrush"       Color="{StaticResource IconTable}"/>
+  <SolidColorBrush x:Key="IconViewBrush"        Color="{StaticResource IconView}"/>
+  <SolidColorBrush x:Key="IconFunctionBrush"    Color="{StaticResource IconFunction}"/>
+  <SolidColorBrush x:Key="IconQueryBrush"       Color="{StaticResource IconQuery}"/>
+  <SolidColorBrush x:Key="IconFolderBrush"      Color="{StaticResource IconFolder}"/>
+  <SolidColorBrush x:Key="IconClosedBrush"      Color="{StaticResource IconClosed}"/>
+  <SolidColorBrush x:Key="TreeSelectBrush"      Color="{StaticResource TreeSelectBg}"/>
+  <SolidColorBrush x:Key="NameSelectBrush"      Color="{StaticResource NameSelectBg}"/>
+  <SolidColorBrush x:Key="SuccessBrush"         Color="{StaticResource Success}"/>
+
+  <LinearGradientBrush x:Key="ToolbarBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Offset="0" Color="{StaticResource ToolbarTop}"/>
+    <GradientStop Offset="1" Color="{StaticResource ToolbarBottom}"/>
+  </LinearGradientBrush>
+
+  <LinearGradientBrush x:Key="GridHeaderBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+    <GradientStop Offset="0" Color="{StaticResource GridHeaderTop}"/>
+    <GradientStop Offset="1" Color="{StaticResource GridHeaderBottom}"/>
+  </LinearGradientBrush>
+
+  <x:Double x:Key="FontSizeNormal">13</x:Double>
+  <x:Double x:Key="FontSizeSmall">12</x:Double>
+  <x:Double x:Key="FontSizeToolbar">13</x:Double>
+  <FontFamily x:Key="UiFont">Microsoft YaHei UI, Segoe UI, PingFang SC, Noto Sans CJK SC, sans-serif</FontFamily>
+  <FontFamily x:Key="MonoFont">Consolas, Cascadia Mono, DejaVu Sans Mono, Noto Sans Mono, monospace</FontFamily>
+</ResourceDictionary>

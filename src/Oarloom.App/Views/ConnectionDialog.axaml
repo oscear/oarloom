@@ -1,0 +1,107 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Oarloom.App.ViewModels"
+        x:Class="Oarloom.App.Views.ConnectionDialog"
+        x:DataType="vm:ConnectionDialogViewModel"
+        Title="{Binding DialogTitle}" Width="520" Height="466"
+        WindowStartupLocation="CenterOwner"
+        CanResize="False"
+        FontFamily="{DynamicResource UiFont}"
+        FontSize="{DynamicResource FontSizeNormal}"
+        Background="{DynamicResource ChromeBrush}">
+
+  <Grid RowDefinitions="Auto,*,Auto">
+
+    <!-- 标题条：顶部带图标的说明条 -->
+    <Border Grid.Row="0" Background="{DynamicResource ContentBrush}"
+            BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,0,0,1" Padding="14,11">
+      <StackPanel Orientation="Horizontal" Spacing="11">
+        <Path Data="{StaticResource IcoConnection}" Fill="{DynamicResource IconConnectionBrush}"
+              Width="30" Height="30" Stretch="Uniform" VerticalAlignment="Center"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding DialogTitle}" FontSize="14" FontWeight="SemiBold"/>
+          <TextBlock Text="{Binding HintText}" Classes="caption" Margin="0,2,0,0"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- 表单 -->
+    <ScrollViewer Grid.Row="1" Padding="18,14">
+      <Grid ColumnDefinitions="96,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+            VerticalAlignment="Top">
+        <Grid.Styles>
+          <Style Selector="TextBlock.lbl">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+          </Style>
+          <Style Selector="TextBox, ComboBox">
+            <Setter Property="Margin" Value="0,4"/>
+          </Style>
+        </Grid.Styles>
+
+        <TextBlock Grid.Row="0" Classes="lbl" Text="连接类型"/>
+        <ComboBox Grid.Row="0" Grid.Column="1" HorizontalAlignment="Stretch"
+                  ItemsSource="{Binding Engines}" SelectedItem="{Binding Engine, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{Binding Converter={StaticResource EngineName}}"/>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <TextBlock Grid.Row="1" Classes="lbl" Text="连接名"/>
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Name, Mode=TwoWay}"
+                 PlaceholderText="留空则自动生成"/>
+
+        <TextBlock Grid.Row="2" Classes="lbl" Text="主机" IsVisible="{Binding IsServerBased}"/>
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Host, Mode=TwoWay}"
+                 IsVisible="{Binding IsServerBased}"/>
+
+        <TextBlock Grid.Row="3" Classes="lbl" Text="端口" IsVisible="{Binding IsServerBased}"/>
+        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Port, Mode=TwoWay}"
+                 IsVisible="{Binding IsServerBased}" Width="110" HorizontalAlignment="Left"/>
+
+        <TextBlock Grid.Row="4" Classes="lbl" Text="用户名" IsVisible="{Binding IsServerBased}"/>
+        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding User, Mode=TwoWay}"
+                 IsVisible="{Binding IsServerBased}"/>
+
+        <TextBlock Grid.Row="5" Classes="lbl" Text="密码" IsVisible="{Binding IsServerBased}"/>
+        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Password, Mode=TwoWay}"
+                 PasswordChar="●" IsVisible="{Binding IsServerBased}"/>
+
+        <TextBlock Grid.Row="6" Classes="lbl" Text="{Binding DatabaseLabel}" IsVisible="{Binding HasInitialDatabase}"/>
+        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Database, Mode=TwoWay}"
+                 PlaceholderText="可留空" IsVisible="{Binding ShowInitialDatabase}"/>
+        <!-- SQLite：文件路径 + 浏览 / 新建。路径框仍可手改，但保存时只认存在的文件 -->
+        <Grid Grid.Row="6" Grid.Column="1" ColumnDefinitions="*,Auto,Auto" IsVisible="{Binding IsFileBased}">
+          <TextBox Grid.Column="0" Text="{Binding Database, Mode=TwoWay}"
+                   PlaceholderText="选择 .db / .sqlite 文件" ToolTip.Tip="{Binding Database}"/>
+          <Button Grid.Column="1" Content="浏览…" Width="64" Height="26" Margin="6,0,0,0"
+                  Click="OnBrowse" ToolTip.Tip="选择已有的数据库文件"/>
+          <Button Grid.Column="2" Content="新建…" Width="64" Height="26" Margin="6,0,0,0"
+                  Click="OnCreate" ToolTip.Tip="创建一个新的空数据库文件"/>
+        </Grid>
+
+        <CheckBox Grid.Row="7" Grid.Column="1" Content="在本机保存密码（默认仅本次会话使用）"
+                  IsChecked="{Binding SavePassword, Mode=TwoWay}"
+                  IsVisible="{Binding IsServerBased}" Margin="0,8,0,0"/>
+      </Grid>
+    </ScrollViewer>
+
+    <!-- 底部按钮条 -->
+    <Border Grid.Row="2" Background="{DynamicResource ChromeBrush}"
+            BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,1,0,0" Padding="14,10">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <Button Grid.Column="0" Content="测试连接" Width="82" Height="26"
+                Command="{Binding TestCommand}" IsEnabled="{Binding !IsTesting}"/>
+        <TextBlock Grid.Column="1" Text="{Binding TestResult}" Classes="caption"
+                   VerticalAlignment="Center" Margin="12,0" TextTrimming="CharacterEllipsis"/>
+        <Button Grid.Column="2" Content="确定" Width="72" Height="26" Margin="0,0,8,0"
+                Click="OnOk" IsDefault="True"/>
+        <Button Grid.Column="3" Content="取消" Width="72" Height="26"
+                Click="OnCancel" IsCancel="True"/>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

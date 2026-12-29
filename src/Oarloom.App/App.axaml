@@ -1,0 +1,24 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:Oarloom.App.Converters"
+             x:Class="Oarloom.App.App"
+             RequestedThemeVariant="Light">
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Oarloom/Themes/Palette.axaml"/>
+        <ResourceInclude Source="avares://Oarloom/Themes/Icons.axaml"/>
+        <ResourceInclude Source="avares://Oarloom/Themes/FlatIcons.axaml"/>
+      </ResourceDictionary.MergedDictionaries>
+      <conv:EngineNameConverter x:Key="EngineName"/>
+    </ResourceDictionary>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme/>
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+    <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml"/>
+    <StyleInclude Source="avares://Oarloom/Themes/Controls.axaml"/>
+  </Application.Styles>
+</Application>

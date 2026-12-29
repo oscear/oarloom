@@ -1,0 +1,138 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tabs="clr-namespace:Oarloom.App.ViewModels.Tabs"
+             xmlns:ctl="clr-namespace:Oarloom.App.Controls"
+             xmlns:ae="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+             x:Class="Oarloom.App.Views.QueryView"
+             x:DataType="tabs:QueryTab">
+
+  <Grid RowDefinitions="Auto,2*,4,3*">
+
+    <Border Grid.Row="0" Background="{DynamicResource PanelBrush}" Padding="10,8">
+      <StackPanel Spacing="7">
+        <WrapPanel Orientation="Horizontal" ItemSpacing="9" LineSpacing="4">
+          <TextBlock Text="执行目标" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="#126756"/>
+        <Border BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="2"
+                Background="{DynamicResource ContentBrush}" Padding="6,0" Height="24" MinWidth="150">
+          <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+            <Path Data="{StaticResource IcoConnection}" Fill="{DynamicResource IconConnectionBrush}"
+                  Width="13" Height="13" Stretch="Uniform"/>
+            <TextBlock Text="{Binding ConnectionName}" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Border>
+        <ComboBox ItemsSource="{Binding Databases}" SelectedItem="{Binding SelectedDatabase, Mode=TwoWay}"
+                  MinWidth="160" Height="24" VerticalAlignment="Center" ToolTip.Tip="{Binding DatabaseLabel}"/>
+        </WrapPanel>
+        <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4">
+        <Button Classes="tool" Command="{Binding RunCommand}" ToolTip.Tip="运行 (Ctrl+R)：有选中文本时只运行选中部分">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Path Data="{StaticResource IcoRun}" Fill="{DynamicResource SuccessBrush}"
+                  Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Text="运行" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="tool" x:Name="RunCurrentButton" ToolTip.Tip="运行当前语句 (Ctrl+Shift+R)：只运行光标所在的那一条">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Path Data="{StaticResource IcoRun}" Fill="{DynamicResource AccentBrush}"
+                  Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Text="运行当前语句" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="tool" Command="{Binding StopCommand}" IsEnabled="{Binding IsBusy}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Path Data="{StaticResource IcoStop}" Fill="{DynamicResource DangerBrush}"
+                  Width="11" Height="11" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Text="停止" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="tool" Command="{Binding ExplainCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Path Data="{StaticResource IcoExplain}" Fill="{DynamicResource IconDatabaseBrush}"
+                  Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Text="执行计划" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Border Classes="sep" Margin="4,3"/>
+        <Button Classes="tool" x:Name="SaveButton" ToolTip.Tip="保存 (Ctrl+S)，另存为 (Ctrl+Shift+S)">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Path Data="{StaticResource IcoSave}" Fill="{DynamicResource AccentBrush}" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Text="保存" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="tool" x:Name="OpenButton" ToolTip.Tip="打开 SQL 文件 (Ctrl+O)">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Path Data="{StaticResource IcoFile}" Fill="{DynamicResource IconFolderBrush}" Width="12" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Text="打开" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Button Classes="tool" x:Name="BeautifyButton" ToolTip.Tip="美化 SQL (Ctrl+Shift+F)：有选中文本时只美化选中部分">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Path Data="{StaticResource IcoBeautify}" Fill="{DynamicResource AccentBrush}" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Text="格式化" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        <Border Classes="sep" Margin="4,3"/>
+        <Button Classes="tool" Command="{ReflectionBinding $parent[Window].DataContext.ExportQueryResultCommand}" CommandParameter="{Binding}"
+                ToolTip.Tip="重新执行当前结果对应的语句，导出全部结果">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Path Data="{StaticResource IcoUpload}" Fill="{DynamicResource AccentBrush}"
+                  Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"/>
+            <TextBlock Text="导出结果" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Button>
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <!-- SQL 编辑器：行号 + 语法高亮 -->
+    <ae:TextEditor Grid.Row="1" x:Name="Editor"
+                   ShowLineNumbers="True"
+                   FontFamily="{DynamicResource MonoFont}" FontSize="14"
+                   Background="{DynamicResource ContentBrush}"
+                   LineNumbersForeground="#69897C"
+                   HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                   Padding="2,4,0,0"/>
+
+    <GridSplitter Grid.Row="2" Height="4" HorizontalAlignment="Stretch"/>
+
+    <!-- 结果区：信息页 + 结果 N 页 -->
+    <Grid Grid.Row="3" RowDefinitions="*,Auto">
+      <TabControl ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedOutput, Mode=TwoWay}">
+        <TabControl.ItemTemplate>
+          <DataTemplate DataType="tabs:OutputPane">
+            <TextBlock Text="{Binding Title}"/>
+          </DataTemplate>
+        </TabControl.ItemTemplate>
+        <TabControl.DataTemplates>
+          <DataTemplate DataType="tabs:MessagePane">
+            <TextBox Text="{Binding Text}" IsReadOnly="True" AcceptsReturn="True"
+                     FontFamily="{DynamicResource MonoFont}" BorderThickness="0" CornerRadius="0"
+                     Background="{DynamicResource ContentBrush}" VerticalContentAlignment="Top"
+                     Padding="8,6" TextWrapping="NoWrap"/>
+          </DataTemplate>
+          <DataTemplate DataType="tabs:ResultPane">
+            <DataGrid ItemsSource="{Binding Rows}" ctl:GridColumns.RangeSelection="True"
+                      ctl:GridColumns.Source="{Binding Columns}"
+                      IsReadOnly="True" AutoGenerateColumns="False"
+                      CanUserResizeColumns="True" CanUserSortColumns="False"
+                      ClipboardCopyMode="ExcludeHeader" SelectionMode="Extended"/>
+          </DataTemplate>
+        </TabControl.DataTemplates>
+      </TabControl>
+
+      <Border Grid.Row="1" Background="{DynamicResource ChromeBrush}"
+              BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,1,0,0"
+              Padding="8,2" MinHeight="22">
+        <Grid ColumnDefinitions="*,Auto">
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <TextBlock Text="{Binding StatusText}" Classes="caption" VerticalAlignment="Center"/>
+            <TextBlock Text="{Binding FilePath}" Classes="caption" VerticalAlignment="Center" IsVisible="{Binding FilePath, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+            <TextBlock Text="{Binding FileEncoding}" Classes="caption" VerticalAlignment="Center" IsVisible="{Binding FilePath, Converter={x:Static ObjectConverters.IsNotNull}}"/>
+          </StackPanel>
+          <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center"
+                     Text="{Binding ((tabs:ResultPane)SelectedOutput).Summary, FallbackValue=''}"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

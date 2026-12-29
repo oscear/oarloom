@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tabs="clr-namespace:Oarloom.App.ViewModels.Tabs"
+             x:Class="Oarloom.App.Views.RedisConsoleView"
+             x:DataType="tabs:RedisConsoleTab">
+  <Grid RowDefinitions="Auto,*,Auto,Auto">
+    <Border Grid.Row="0" Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,0,0,1">
+      <StackPanel Orientation="Horizontal" Spacing="2" Margin="4,3">
+        <Button Classes="tool" Content="执行" Command="{Binding RunCommand}"/>
+        <Button Classes="tool" Content="清空输出" Command="{Binding ClearCommand}"/>
+        <TextBlock Text="上下方向键可以翻之前执行过的命令" Classes="caption" VerticalAlignment="Center" Margin="10,0,0,0"/>
+      </StackPanel>
+    </Border>
+
+    <TextBox Grid.Row="1" Text="{Binding Output}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+             FontFamily="{DynamicResource MonoFont}" BorderThickness="0" CornerRadius="0"
+             VerticalContentAlignment="Top" Padding="8,6" x:Name="OutputBox"/>
+
+    <Border Grid.Row="2" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,1,0,0" Padding="6,4">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Left" Text="&gt;" FontFamily="{DynamicResource MonoFont}" VerticalAlignment="Center" Margin="2,0,6,0"/>
+        <TextBox x:Name="CommandBox" Text="{Binding Command, Mode=TwoWay}" FontFamily="{DynamicResource MonoFont}"
+                 PlaceholderText="输入 Redis 命令，回车执行"/>
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Row="3" Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="0,1,0,0" Padding="6,2">
+      <TextBlock Text="{Binding StatusText}" Classes="caption"/>
+    </Border>
+  </Grid>
+</UserControl>

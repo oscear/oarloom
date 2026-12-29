@@ -1,0 +1,45 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:Oarloom.App.ViewModels"
+        x:Class="Oarloom.App.Views.RunSqlFileWindow"
+        x:DataType="vm:RunSqlFileViewModel"
+        Title="运行 SQL 文件" Width="640" Height="520" MinWidth="520" MinHeight="420"
+        WindowStartupLocation="CenterOwner"
+        FontFamily="{DynamicResource UiFont}" FontSize="{DynamicResource FontSizeNormal}"
+        Background="{DynamicResource ChromeBrush}">
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="16,12">
+    <!-- 常规 -->
+    <Grid Grid.Row="0" ColumnDefinitions="90,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+      <TextBlock Grid.Row="0" Text="服务器" VerticalAlignment="Center" Margin="0,0,0,8"/>
+      <TextBlock Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Target}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,0,8"/>
+      <TextBlock Grid.Row="1" Text="文件" VerticalAlignment="Center" Margin="0,0,0,8"/>
+      <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding FilePath, Mode=TwoWay}" Height="26" Margin="0,0,6,8" IsEnabled="{Binding !IsRunning}"/>
+      <Button Grid.Row="1" Grid.Column="2" Content="..." Command="{Binding BrowseCommand}" Height="26" Width="36" Margin="0,0,0,8" IsEnabled="{Binding !IsRunning}"/>
+      <TextBlock Grid.Row="2" Text="编码" VerticalAlignment="Center" Margin="0,0,0,8"/>
+      <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Encodings}" SelectedItem="{Binding Encoding, Mode=TwoWay}" Width="160" Height="26" Margin="0,0,0,8" IsEnabled="{Binding !IsRunning}"/>
+      <CheckBox Grid.Row="3" Grid.Column="1" Content="遇到错误继续" IsChecked="{Binding ContinueOnError, Mode=TwoWay}" IsEnabled="{Binding !IsRunning}"/>
+      <CheckBox Grid.Row="4" Grid.Column="1" Content="在一个事务中运行（出错或停止时全部回滚；MySQL 的 DDL 会隐式提交）" IsChecked="{Binding SingleTransaction, Mode=TwoWay}" IsEnabled="{Binding !IsRunning}"/>
+    </Grid>
+
+    <!-- 进度 -->
+    <Border Grid.Row="1" Margin="0,12,0,8" Padding="10,8" Background="{DynamicResource ContentBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+      <StackPanel Spacing="6">
+        <StackPanel Orientation="Horizontal" Spacing="24">
+          <TextBlock Text="{Binding Processed, StringFormat='已处理查询：{0:N0}'}"/>
+          <TextBlock Text="{Binding Errors, StringFormat='错误：{0:N0}'}"/>
+          <TextBlock Text="{Binding ElapsedText, StringFormat='时间：{0}'}"/>
+        </StackPanel>
+        <ProgressBar Value="{Binding Progress}" Minimum="0" Maximum="100" Height="8"/>
+      </StackPanel>
+    </Border>
+
+    <TextBox Grid.Row="2" Text="{Binding Log}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+             FontFamily="{DynamicResource MonoFont}" VerticalContentAlignment="Top" x:Name="LogBox"/>
+
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="开始" Command="{Binding StartCommand}" MinWidth="80" Classes="accent"/>
+      <Button Content="停止" Command="{Binding StopCommand}" MinWidth="80"/>
+      <Button Content="关闭" x:Name="CloseButton" MinWidth="80" IsEnabled="{Binding !IsRunning}"/>
+    </StackPanel>
+  </Grid>
+</Window>
